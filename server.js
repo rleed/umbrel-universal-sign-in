@@ -121,7 +121,7 @@ let team_id = undefined
 
 var app = express()
 var app_options = {}
-app.set('trust proxy', true)
+app.set('trust proxy', 1)
 app.use(cookieParser())
 app.use(express.text())
 
