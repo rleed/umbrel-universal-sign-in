@@ -37,11 +37,6 @@ const options = {
     short: 'd',
     default: '',
   },
-  domains: {
-    type: 'string',
-    short: 'o',
-    default: '[]',
-  },
   mattermost: {
     type: 'string',
     short: 'i',
@@ -78,6 +73,11 @@ const options = {
 I ({idhash}), the undersigned, hereby access {domain} as of {blocktime} ({blockhash}) \
 subject to the terms and policies.`
   },
+}
+
+const ALLOWED_DOMAINS = []
+if (process.env.DNC_US_ALLOWED_DOMAINS) {
+  PUBLIC_RO_VARS.push(...JSON.parse(process.env.DNC_US_ALLOWED_DOMAINS))
 }
 
 const MEMPOOL = process.env.DNC_US_MEMPOOL_API || 'https://mempool.guide/api'
@@ -454,8 +454,7 @@ const get_post_session = function (req, res) {
     return
   }
   const domain = origin.toLowerCase().replace(/^https:\/\//, '')
-  const allowed_domains = JSON.parse(opts.domains)
-  if (!allowed_domains.includes(domain)) {
+  if (!ALLOWED_DOMAINS.includes(domain)) {
     console.log(`domain rejected: ${origin}`)
     res.status(503).send('{"error":"The origin domain is not allowed to access this resource."}')
     return
