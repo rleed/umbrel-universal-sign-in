@@ -443,7 +443,11 @@ function verify(id, message, sig, ...aux) {
 
 
 const get_post_session = function (req, res) {
-  const origin = req.headers['origin']
+  let origin = req.headers['origin']
+  if (!origin) {
+    console.log(`warning: no origin header present`)
+    origin = `${req.protocol}://${req.get('host')}`
+  }
   if (!origin.startsWith('https://')) {
     console.log(`protocol rejected: ${origin}`)
     res.status(503).send('{"error":"HTTPS is required."}')
