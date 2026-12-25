@@ -77,7 +77,7 @@ subject to the terms and policies.`
 
 const ALLOWED_DOMAINS = []
 if (process.env.DNC_US_ALLOWED_DOMAINS) {
-  PUBLIC_RO_VARS.push(...JSON.parse(process.env.DNC_US_ALLOWED_DOMAINS))
+  ALLOWED_DOMAINS.push(...JSON.parse(process.env.DNC_US_ALLOWED_DOMAINS))
 }
 
 const MEMPOOL = process.env.DNC_US_MEMPOOL_API || 'https://mempool.guide/api'
