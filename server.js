@@ -679,7 +679,7 @@ const get_post_session = function (req, res) {
         }
         const options = { expiresIn: '30d' }
         const token = jwt.sign(newPayload, process.env.DNC_US_SECRET, options)
-        res.set('Set-Cookie', `usstoken=${token}; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict`)
+        res.set('Set-Cookie', `usstoken=${token}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict`)
         successHandler(newPayload)
       }
 
