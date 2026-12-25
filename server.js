@@ -121,7 +121,7 @@ let team_id = undefined
 
 var app = express()
 var app_options = {}
-app.set('trust proxy', 1)
+app.set('trust proxy', true)
 app.use(cookieParser())
 app.use(express.text())
 
@@ -445,8 +445,8 @@ function verify(id, message, sig, ...aux) {
 const get_post_session = function (req, res) {
   let origin = req.headers['origin']
   if (!origin) {
-    console.log(`warning: no origin header present`)
-    origin = `${req.protocol}://${req.get('host')}`
+    console.log(`warning: no origin header present; no protocol check performed`)
+    origin = `https://${req.get('host')}`
   }
   if (!origin.startsWith('https://')) {
     console.log(`protocol rejected: ${origin}`)
