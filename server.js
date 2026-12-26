@@ -1115,39 +1115,36 @@ app.get(`${opts.admin}`, function (req, res) {
 })
 
 
-// handles ancillary files (styles, etc.) when serving for a local umbrel instance
-app.get('/:path*', (req, res) => {
-console.log(`a`)
-  const path = req.params.path;
-  console.log(`catch-all ${path}`)
-  if (req.get('host').endsWith(':8767')) {
-    res.redirect(`${req.protocol}://${req.hostname}:8765${req.originalUrl}`)
-  } else {
-    res.end();
+app.get('*', (req, res) => {
+  const usstoken = req.cookies.usstoken
+  if (!usstoken) {
+    console.error('beancounter: token is missing')
+    return
   }
-});
+  let payload
+  try {
+    payload = jwt.verify(usstoken, process.env.DNC_US_SECRET)
+  } catch (e) {
+    payload = undefined
+    console.error('beancounter: token verification failed:', e.message)
+    return
+  }
+  if (!(payload?.t && payload?.id && payload?.form_of_id)) {
+    console.error('beancounter: token is missing values:', payload)
+    return
+  }
+  console.log(`beancount: ${req.originalUrl} ${payload?.id}`)
+  res.end()
+})
 
 
 
 var http = require('http')
 const port = +opts.port
-server = http.createServer(app_options, app).listen(port)
+http.createServer(app_options, app).listen(port)
 console.log(`node ${process.version}`)
 console.log(`listening on port ${port}`)
 console.log(`mempool: ${MEMPOOL} / ${MEMPOOL2}`)
-
-server.on('upgrade', (req, socket, head) => {
-  console.log('Rejecting websocket upgrade')
-  socket.write(
-    'HTTP/1.1 426 Upgrade Required\r\n' +
-    'Content-Type: text/plain\r\n' +
-    'Content-Length: 26\r\n' +
-    'Connection: close\r\n' +
-    '\r\n' +
-    'WebSocket upgrade canceled'
-  )
-  socket.destroy()
-})
 
 }) // @noble/hashes
 }) // @noble/secp256k1
