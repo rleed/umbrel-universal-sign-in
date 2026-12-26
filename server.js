@@ -1137,6 +1137,7 @@ console.log(`listening on port ${port}`)
 console.log(`mempool: ${MEMPOOL} / ${MEMPOOL2}`)
 
 server.on('upgrade', (req, socket, head) => {
+  console.log('Rejecting websocket upgrade')
   socket.write(
     'HTTP/1.1 426 Upgrade Required\r\n' +
     'Content-Type: text/plain\r\n' +
