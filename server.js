@@ -1118,6 +1118,8 @@ app.get(`${opts.admin}`, function (req, res) {
 // handles ancillary files (styles, etc.) when serving for a local umbrel instance
 app.get('/:path*', (req, res) => {
 console.log(`a`)
+  const path = req.params.path;
+  console.log(`catch-all ${path}`)
   if (req.get('host').endsWith(':8767')) {
     res.redirect(`${req.protocol}://${req.hostname}:8765${req.originalUrl}`)
   } else {
@@ -1129,10 +1131,22 @@ console.log(`a`)
 
 var http = require('http')
 const port = +opts.port
-http.createServer(app_options, app).listen(port)
+server = http.createServer(app_options, app).listen(port)
 console.log(`node ${process.version}`)
 console.log(`listening on port ${port}`)
 console.log(`mempool: ${MEMPOOL} / ${MEMPOOL2}`)
+
+server.on('upgrade', (req, socket, head) => {
+  socket.write(
+    'HTTP/1.1 426 Upgrade Required\r\n' +
+    'Content-Type: text/plain\r\n' +
+    'Content-Length: 26\r\n' +
+    'Connection: close\r\n' +
+    '\r\n' +
+    'WebSocket upgrade canceled'
+  )
+  socket.destroy()
+})
 
 }) // @noble/hashes
 }) // @noble/secp256k1
